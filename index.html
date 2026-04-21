@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Corporate Gifts Taxonomy — Interactive Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --bg:#f7f8fb;
+    --panel:#ffffff;
+    --border:#e3e6ef;
+    --muted:#6b7280;
+    --text:#111827;
+    --accent:#4f46e5;
+    --accent-soft:#eef2ff;
+    --green:#dcfce7;
+    --green-border:#86efac;
+    --pink:#fee2e2;
+    --pink-border:#fca5a5;
+    --hover:#f3f4f6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;}
+  header{
+    position:sticky;top:0;z-index:10;
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+    padding:12px 20px;
+    display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  }
+  header h1{font-size:16px;margin:0;font-weight:600;}
+  header .spacer{flex:1}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 10px;border:1px solid var(--border);border-radius:999px;
+    background:#fff;font-size:12px;color:var(--muted);
+  }
+  .btn{
+    padding:7px 12px;border:1px solid var(--border);background:#fff;
+    border-radius:8px;cursor:pointer;font-size:13px;color:var(--text);
+  }
+  .btn:hover{background:var(--hover)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{filter:brightness(0.95)}
+  .btn.ghost{background:transparent}
+  .search{
+    padding:7px 10px;border:1px solid var(--border);border-radius:8px;
+    width:260px;font-size:13px;background:#fff;
+  }
+  main{padding:18px 20px;max-width:1400px;margin:0 auto}
+  .hint{color:var(--muted);font-size:12px;margin:0 0 10px 2px}
+  ul.tree{list-style:none;padding-left:0;margin:0}
+  ul.tree ul{list-style:none;padding-left:22px;margin:0;
+    border-left:1px dashed #d1d5db;margin-left:12px}
+  .node{
+    display:flex;align-items:center;gap:6px;
+    padding:4px 6px;border-radius:8px;
+    margin:2px 0;
+    position:relative;
+  }
+  .node:hover{background:#eef2ff66}
+  .node.match{background:#fff7cc}
+  .caret{
+    width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;
+    cursor:pointer;color:#6b7280;user-select:none;flex:none;
+  }
+  .caret.leaf{visibility:hidden}
+  .label{
+    flex:1;padding:4px 8px;border-radius:6px;border:1px solid transparent;
+    background:#fff;cursor:text;min-height:22px;
+  }
+  .label:focus{outline:none;border-color:var(--accent);background:#fff}
+  .node.level-0 > .label{font-weight:700;font-size:15px;background:#111827;color:#fff;padding:6px 12px}
+  .node.level-1 > .label{font-weight:600;background:#eef2ff;border-color:#c7d2fe}
+  .node.level-2 > .label{font-weight:500;background:#f5f3ff;border-color:#ddd6fe}
+  .node.level-3 > .label{background:#f9fafb;border-color:#e5e7eb}
+  .node.level-4 > .label{background:#ffffff;border-color:#f3f4f6}
+  .node.level-5 > .label{background:#fafafa;border-color:#e5e7eb;font-size:13px}
+  .node.level-6 > .label{background:#fdfdfd;border-color:#eef2f7;font-size:12.5px;color:#374151}
+  .node.level-7 > .label,
+  .node.level-8 > .label,
+  .node.level-9 > .label{background:#fdfdfd;border-color:#f1f5f9;font-size:12px;color:#4b5563}
+  .url-chip{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:2px 8px;border-radius:999px;
+    background:#ecfdf5;border:1px solid #86efac;color:#047857;
+    font-size:11px;font-weight:500;text-decoration:none;
+    max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .url-chip:hover{background:#d1fae5}
+  .url-chip .ico{font-size:10px;opacity:.7}
+  .url-missing{
+    display:inline-flex;align-items:center;
+    padding:2px 6px;border-radius:999px;
+    background:#f3f4f6;border:1px dashed #d1d5db;color:#9ca3af;
+    font-size:10px;opacity:0;transition:opacity .12s;
+  }
+  .node:hover .url-missing{opacity:.7}
+  .actions{
+    display:inline-flex;gap:2px;align-items:center;opacity:.35;transition:opacity .12s;
+  }
+  .node:hover .actions,
+  .node:focus-within .actions{opacity:1}
+  .actions button{
+    border:1px solid transparent;background:transparent;cursor:pointer;
+    height:26px;padding:0 8px;border-radius:6px;color:#4b5563;font-size:12px;font-weight:500;
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  }
+  .actions button:hover{background:#eef2ff;border-color:#c7d2fe;color:#1e3a8a}
+  .actions button.danger:hover{background:#fee2e2;border-color:#fecaca;color:#991b1b}
+  .actions button .ico{font-weight:700}
+  .count{font-size:11px;color:var(--muted);margin-left:4px}
+  .collapsed > ul{display:none}
+  .drop-target{outline:2px dashed var(--accent);outline-offset:2px}
+  footer{padding:20px;color:var(--muted);font-size:12px;text-align:center}
+  dialog{border:1px solid var(--border);border-radius:10px;padding:0;max-width:720px;width:90%}
+  dialog::backdrop{background:#0006}
+  dialog .dlg-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center}
+  dialog .dlg-head h3{margin:0;font-size:14px}
+  dialog .dlg-body{padding:14px 18px}
+  dialog textarea{
+    width:100%;min-height:320px;padding:10px;border:1px solid var(--border);
+    border-radius:8px;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  dialog .dlg-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;
+       background:#f3f4f6;border:1px solid #e5e7eb;border-radius:4px;padding:0 4px;color:#374151}
+</style>
+</head>
+<body>
+<header>
+  <h1>Corporate Gifts — Taxonomy</h1>
+  <span id="stat" class="pill">0 nodes</span>
+  <span id="sync-indicator" class="pill" title="Sync status with the shared Google Sheet">Offline</span>
+  <span id="save-indicator" class="pill" title="Your edits are cached in this browser">Not saved</span>
+  <span class="spacer"></span>
+  <input id="search" class="search" type="search" placeholder="Search…" />
+  <button class="btn" id="btn-expand">Expand all</button>
+  <button class="btn" id="btn-collapse">Collapse all</button>
+  <button class="btn" id="btn-import">Import JSON</button>
+  <button class="btn" id="btn-export">Export JSON</button>
+  <button class="btn" id="btn-refresh" title="Pull the latest taxonomy from the shared Google Sheet">↻ Refresh</button>
+  <button class="btn" id="btn-reset" title="Clear your local edits and reload the default taxonomy">Reset</button>
+  <button class="btn primary" id="btn-add-root">+ Root category</button>
+</header>
+
+<main>
+  <p class="hint">
+    Click a label to rename. Each node has actions:
+    <span class="kbd">+ Subcategory</span> nests a level deeper ·
+    <span class="kbd">+ Sibling</span> adds at the same level ·
+    <span class="kbd">Add/Edit link</span> sets a Helloprint URL ·
+    <span class="kbd">Delete</span> removes the branch.
+    Green chips link to dedicated Helloprint UK pages (only added where a page exists specifically for that node).
+    Keyboard: <span class="kbd">Tab</span> = add subcategory, <span class="kbd">Shift+Enter</span> = add sibling,
+    <span class="kbd">Enter</span> = stop editing.
+    Use <b>Export JSON</b> to save, <b>Import JSON</b> to reload.
+  </p>
+  <div id="tree-root"></div>
+</main>
+
+<footer>Extracted from Miro screen recording · <span id="ts"></span></footer>
+
+<dialog id="io-dialog">
+  <div class="dlg-head"><h3 id="dlg-title">Export JSON</h3></div>
+  <div class="dlg-body">
+    <textarea id="io-text" spellcheck="false"></textarea>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" id="io-copy">Copy</button>
+    <button class="btn" id="io-download">Download .json</button>
+    <button class="btn primary" id="io-apply" style="display:none">Load into editor</button>
+    <button class="btn ghost" id="io-close">Close</button>
+  </div>
+</dialog>
+
+<script>
+/* ----------  Seed taxonomy (from screen recording) ---------- */
+const SEED = {
+  name: "Corporate Gifts",
+  children: [
+    { name: "Pens", children: [
+      { name: "Cheap Pens" },
+      { name: "Eco Pens" },
+      { name: "Luxe Pens" },
+      { name: "Express Pens" },
+      { name: "Branded Pens", children: [
+        { name: "Bic Pens" }, { name: "Parker Pens" }, { name: "Senator Pens" }
+      ]},
+      { name: "Touch Pens" },
+      { name: "Pencils", children: [
+        { name: "Pencil Cases" }, { name: "Rulers" }
+      ]},
+      { name: "Markers" },
+      { name: "Pen Sets" }
+    ]},
+
+    { name: "Drinkware", children: [
+      { name: "Bottles", children: [
+        { name: "Water Bottles", children: [
+          { name: "Kids" }, { name: "Metal" }, { name: "Engraved" }, { name: "Stainless steel" }
+        ]},
+        { name: "Thermos Flasks" },
+        { name: "Branded Bottles", children: [
+          { name: "Ocean Bottle" }, { name: "Stanley" }, { name: "Camelbak" },
+          { name: "Avira" }, { name: "Vinga" }, { name: "Dopper" }, { name: "Chilly" }
+        ]},
+        { name: "Infuser Bottles" },
+        { name: "Sport Bottles" }
+      ]},
+      { name: "Mugs", children: [
+        { name: "Branded Mugs" }, { name: "Thermos Mugs" }, { name: "Travel Mugs" },
+        { name: "Photo Mugs" }, { name: "Ceramic Mugs" }, { name: "Espresso Mugs" },
+        { name: "Glass Mugs" }, { name: "Stainless Steel Mugs" }
+      ]},
+      { name: "Cups", children: [
+        { name: "Paper Cups", children: [
+          { name: "Coffee cups", children: [
+            { name: "Coffee" }, { name: "Espresso" }, { name: "Latte" }
+          ]},
+          { name: "Water cups" },
+          { name: "Food cups", children: [
+            { name: "Milkshake cups" }, { name: "Ice cups" }
+          ]},
+          { name: "Bowls", children: [
+            { name: "Soup cups" }, { name: "Salad bowls" }
+          ]}
+        ]},
+        { name: "Hard Cups" }
+      ]},
+      { name: "Glassware", children: [
+        { name: "Photo", children: [
+          { name: "Shots" }, { name: "Beers" }, { name: "Pull" }
+        ]},
+        { name: "Restaurant", children: [
+          { name: "Wine" }, { name: "Champagne" }, { name: "Limo" },
+          { name: "Karaffen / Water" }, { name: "Whiskey" }, { name: "Cocktail" },
+          { name: "Tea" }, { name: "Coffee" }
+        ]}
+      ]},
+      { name: "Hipflasks" }
+    ]},
+
+    { name: "Bags", children: [
+      { name: "Tote Bags", children: [
+        { name: "Jute" }, { name: "Shopping" }, { name: "Cross Body" }, { name: "Woman" },
+        { name: "Express" }, { name: "Eco" }, { name: "Woven" }, { name: "Cotton" },
+        { name: "Canvas" }, { name: "Zip" }
+      ]},
+      { name: "Drawstring", children: [
+        { name: "Kids/school" }, { name: "PE" }
+      ]},
+      { name: "Backpacks / Rucksack", children: [
+        { name: "Laptop" }, { name: "Adults" }, { name: "Kids" }, { name: "Anti-theft" },
+        { name: "Light weight" }, { name: "Water resistant" },
+        { name: "Branded", children: [
+          { name: "Atom" }, { name: "Dyneema" }
+        ]},
+        { name: "Corporate" }, { name: "Roll-top" }, { name: "Hiking / outdoor" }
+      ]},
+      { name: "Sports (bags)", children: [
+        { name: "Gym", children: [
+          { name: "Woman" }, { name: "Men" }
+        ]},
+        { name: "Duffel" },
+        { name: "Branded", children: [
+          { name: "Adidas" }, { name: "Nike" }, { name: "Gymshark" }
+        ]},
+        { name: "Large / Small" }
+      ]}
+    ]},
+
+    { name: "Travel", children: [
+      { name: "Trolley" },
+      { name: "Suitcases", children: [ { name: "Luggage tags" } ]},
+      { name: "Weekend" },
+      { name: "Foldable" },
+      { name: "Toiletry" }
+    ]},
+
+    { name: "Bum bags", children: [
+      { name: "Sling bag" }, { name: "Fanny pack" }, { name: "Hip Waist" },
+      { name: "Water proof" }, { name: "Gender / Kids" }, { name: "Cross Body" }
+    ]},
+
+    { name: "Office", children: [
+      { name: "Shoulder" },
+      { name: "Document Messenger" },
+      { name: "Laptop", children: [
+        { name: "Sleeve Cover" },
+        { name: "Size", children: [ { name: "16 inch" } ]},
+        { name: "Type / Brand", children: [ { name: "Mac" }, { name: "Targus" } ]}
+      ]},
+      { name: "Conference" },
+      { name: "Gender" },
+      { name: "Leather" },
+      { name: "Compartments" }
+    ]},
+
+    { name: "Notebooks", children: [
+      { name: "Brand", children: [
+        { name: "Moleskine" }, { name: "Karst" }, { name: "Muyi" }
+      ]},
+      { name: "Erasable" },
+      { name: "Journal" },
+      { name: "Size", children: [ { name: "A5" }, { name: "A4" } ]},
+      { name: "Type", children: [
+        { name: "Hardback" }, { name: "Spiral" }, { name: "Softcover" }
+      ]},
+      { name: "Diaries" }
+    ]},
+
+    { name: "Gadgets", children: [
+      { name: "Chargers", children: [
+        { name: "Wireless" }, { name: "Cables" }, { name: "Power banks" },
+        { name: "Plugs", children: [
+          { name: "Apple" }, { name: "Samsung" }, { name: "Fast" },
+          { name: "Magnetic" }, { name: "Travel / Camping" }, { name: "Car phone" }
+        ]}
+      ]},
+      { name: "Speakers", children: [
+        { name: "Musicbox Baby" }, { name: "JBL" }
+      ]},
+      { name: "Headphones", children: [
+        { name: "Bluetooth" }, { name: "Earbuds" }, { name: "Earplugs" }
+      ]},
+      { name: "USB Sticks", children: [ { name: "USB hubs" } ]},
+      { name: "Mouse pads", children: [
+        { name: "Wrist support" }, { name: "Gaming" }
+      ]},
+      { name: "Phone accessory", children: [
+        { name: "Phone holder", children: [
+          { name: "Charging" }, { name: "Pop socket" }
+        ]},
+        { name: "Cleaning cloth" },
+        { name: "Case", children: [
+          { name: "Apple" }, { name: "Samsung" }, { name: "Strong" }
+        ]},
+        { name: "Bluetooth trackers (key finders)" }
+      ]},
+      { name: "Web cam covers" },
+      { name: "Torches", children: [
+        { name: "Pen" }, { name: "Keychain" }, { name: "Laser" }
+      ]},
+      { name: "Cardholders" },
+      { name: "Desk organisers" },
+      { name: "VR Glasses" },
+      { name: "Calculators" },
+      { name: "Smart watches", children: [ { name: "Activity trackers" } ]},
+      { name: "Computer mouses", children: [
+        { name: "Ergo" }, { name: "Wireless" }, { name: "Gaming" }
+      ]}
+    ]},
+
+    { name: "Car accessories", children: [
+      { name: "Car perfume" }, { name: "Ice scraper" }, { name: "Dashboard mat" },
+      { name: "Parking disc" }, { name: "Number board sleeve" }, { name: "Sun protector" },
+      { name: "Hammers" }, { name: "Help sets" }
+    ]},
+
+    { name: "Summer", children: [
+      { name: "Sun glasses" }, { name: "Fans" }
+    ]},
+
+    { name: "Personal care", children: [
+      { name: "Skin Care", children: [
+        { name: "Sunscreen" }, { name: "Lipbalms" }, { name: "Serum" }
+      ]},
+      { name: "Make Up", children: [
+        { name: "Lipstick" }, { name: "Foundation" }
+      ]},
+      { name: "Bathroom", children: [
+        { name: "Toothbrush" }, { name: "Soap" }, { name: "Shampoo" }, { name: "Hair products" }
+      ]},
+      { name: "First aid", children: [ { name: "Heating pads" } ]},
+      { name: "Comfort" },
+      { name: "Accessories", children: [
+        { name: "Manicure sets" }, { name: "Pocket mirrors" }, { name: "Hair brush" }
+      ]},
+      { name: "Hygiene", children: [
+        { name: "Wipes" }, { name: "Hand sanitisers" }, { name: "Tissues" }
+      ]},
+      { name: "Sleeping", children: [ { name: "Eyemask" } ]},
+      { name: "Erotica", children: [
+        { name: "Toys" }, { name: "Condoms" }
+      ]}
+    ]},
+
+    { name: "Umbrellas", children: [
+      { name: "Ponchos" }, { name: "Stormproof" }, { name: "Foldable" }, { name: "Golf" }
+    ]},
+
+    { name: "Keyrings", children: [
+      { name: "Carabiner" }, { name: "Cable / USB" }, { name: "Photo" }, { name: "Light" }
+    ]},
+
+    { name: "Lighters", children: [
+      { name: "Bottle opener", children: [
+        { name: "Wine" }, { name: "Beer" }
+      ]},
+      { name: "Large Lighters" }, { name: "Bic" }, { name: "Electric" }, { name: "Refillable" }
+    ]},
+
+    { name: "Lanyards", children: [
+      { name: "ID card holders" }, { name: "NHS lanyards" },
+      { name: "Badge reels" }, { name: "Phone cables" }
+    ]},
+
+    { name: "Buttons", children: [
+      { name: "Pin & Clutch" }, { name: "Clip" }, { name: "Pin" }
+    ]},
+
+    { name: "Giveaways", children: [
+      { name: "Magnets", children: [
+        { name: "Mirrors" }, { name: "Magnet Badges" }, { name: "Pin" },
+        { name: "Domed" }, { name: "Clothing" }, { name: "Photo" }, { name: "Fridge" }
+      ]},
+      { name: "Stress Balls" },
+      { name: "Cuddling Toys" }
+    ]},
+
+    { name: "Food & Drinks", children: [
+      { name: "Sweets", children: [
+        { name: "Gummys", children: [ { name: "Haribo" } ]},
+        { name: "Gums" },
+        { name: "Mints", children: [
+          { name: "Tictac" }, { name: "King" }, { name: "Sportlife" }, { name: "Dextro" }
+        ]},
+        { name: "Packaged", children: [
+          { name: "Buckets" }, { name: "Tins / cans" }, { name: "Jars" }
+        ]},
+        { name: "Ice" }, { name: "Lollys" }
+      ]},
+      { name: "Snacks", children: [
+        { name: "Cookies" }, { name: "Nuts" }, { name: "Luxury food" },
+        { name: "Branded snack" }, { name: "Fruit" }, { name: "Boxes" }
+      ]},
+      { name: "Drinks", children: [
+        { name: "Water" }, { name: "Beer" }, { name: "Soda" }, { name: "Wine" },
+        { name: "Tea" }, { name: "Coffee" }, { name: "Juices" }
+      ]}
+    ]},
+
+    { name: "Chocolate", children: [
+      { name: "Large gift" }, { name: "Photo" }, { name: "Bars" }, { name: "Bon bons" },
+      { name: "Brands", children: [
+        { name: "Cadbury" }, { name: "Mars" }, { name: "Tony" },
+        { name: "M&Ms" }, { name: "Merci" }
+      ]},
+      { name: "Themes", children: [
+        { name: "Easter" }, { name: "Xmas" }, { name: "Valentines" }, { name: "Advent" }
+      ]}
+    ]},
+
+    { name: "Home & Living", children: [
+      { name: "Interior", children: [
+        { name: "Chairs" }, { name: "Acoustics panels" }, { name: "Magnets" },
+        { name: "Chopping boards" }, { name: "Lunchboxes" }, { name: "Coaster" },
+        { name: "Candles" }, { name: "Mood light" },
+        { name: "Wall Deco", children: [
+          { name: "Frames" }, { name: "Prints" }, { name: "Photo collage" }
+        ]},
+        { name: "Flowers" }, { name: "Pillows" }, { name: "Blankets" }
+      ]},
+      { name: "Kitchen", children: [
+        { name: "Aprons" },
+        { name: "Bottle openers", children: [
+          { name: "Beer" }, { name: "Can" }, { name: "Wine opener" },
+          { name: "Cooler" }, { name: "Box / bag" }, { name: "Cap / Lid" }, { name: "Gift set" }
+        ]},
+        { name: "Wine accessories", children: [
+          { name: "Gift set" }, { name: "Bucket" }
+        ]},
+        { name: "Pizza cutters" },
+        { name: "Serving Plates", children: [
+          { name: "Cheese" }, { name: "Tapas" }, { name: "Set" },
+          { name: "Bowls / Plates" }, { name: "Accessories" }
+        ]},
+        { name: "BBQ", children: [
+          { name: "Sets" }, { name: "Portable BBQ" }, { name: "Thermo" }
+        ]},
+        { name: "Accessories", children: [
+          { name: "Knives" }, { name: "Pepper / Salt" }, { name: "Pot Oven lap" },
+          { name: "Pot / Pan" }, { name: "Egg timers" }, { name: "Jeu de boules" }
+        ]}
+      ]}
+    ]},
+
+    { name: "Sports", children: [
+      { name: "Balls", children: [
+        { name: "Football" }, { name: "Beachballs" }, { name: "Tennis balls" },
+        { name: "Basket" }, { name: "Volley" }
+      ]},
+      { name: "Golf", children: [
+        { name: "Golf balls" }, { name: "Golf sets" },
+        { name: "Golf gloves" }, { name: "Golf Accessories" }
+      ]},
+      { name: "Fitness", children: [
+        { name: "Elastic bands" }, { name: "Jump rope" },
+        { name: "Roller" }, { name: "Tracker" }
+      ]},
+      { name: "Padel / Tennis", children: [
+        { name: "Sleeves" }, { name: "Ball sets" }, { name: "Sweat bands" },
+        { name: "Racket" }, { name: "Bag" }
+      ]},
+      { name: "Football", children: [
+        { name: "Captain band" }, { name: "Coach books" }, { name: "Bottle bucket" },
+        { name: "Pion" }, { name: "Waterbag" }
+      ]}
+    ]},
+
+    { name: "Leisure & Outdoor", children: [
+      { name: "Games", children: [
+        { name: "Beach games", children: [
+          { name: "Jeu de boules" }, { name: "Paddle set" }, { name: "Frisbee" },
+          { name: "Footballs" }, { name: "Beach balls" }
+        ]},
+        { name: "Playing cards" },
+        { name: "Dices" },
+        { name: "Stress balls" },
+        { name: "Puzzles", children: [
+          { name: "Photo" },
+          { name: "Wooden puzzles", children: [
+            { name: "Mikado" }, { name: "Jenga" }
+          ]}
+        ]},
+        { name: "Family", children: [
+          { name: "Wood games" },
+          { name: "Board games", children: [
+            { name: "Chess" }, { name: "Backgammon" }, { name: "Monopoly etc." }
+          ]}
+        ]},
+        { name: "Kids", children: [
+          { name: "Memory cards" }, { name: "Bubble blow" }, { name: "Jumping rope" },
+          { name: "Jojo / fidget" }, { name: "Chalk" }
+        ]}
+      ]},
+      { name: "Tools", children: [
+        { name: "Spirit level" }, { name: "Tape measure" }, { name: "Pencils" },
+        { name: "Painter", children: [
+          { name: "Paint Buckets" }, { name: "Brushes" }
+        ]},
+        { name: "Torches" }, { name: "Toolset" }, { name: "Pocket knife" }
+      ]},
+      { name: "Outdoor / Garden", children: [
+        { name: "Garden tools" },
+        { name: "Picknick", children: [
+          { name: "Blankets" }, { name: "Buckets" }, { name: "Cooling boxes" }
+        ]},
+        { name: "Weather stations" },
+        { name: "Flowers", children: [
+          { name: "Seed mixes" }, { name: "Grow sets" }, { name: "Bloom bollen" }
+        ]},
+        { name: "Bird houses" },
+        { name: "Camping sets", children: [
+          { name: "Kompas" }, { name: "Tents / Chairs" }
+        ]},
+        { name: "Binoculars" },
+        { name: "Magnifyers" },
+        { name: "Hiking / Walking", children: [
+          { name: "Reflect jacket" }, { name: "Stretch strap" }
+        ]}
+      ]}
+    ]}
+  ]
+};
+
+/* ----------  Cloud sync (Google Sheet via Apps Script) ----------
+   Paste your deployed Apps Script web-app URL here. Leave empty to run
+   the editor in local-only mode. See apps-script/Code.gs and PUBLISH.md. */
+const CLOUD_URL = "https://script.google.com/a/macros/helloprint.com/s/AKfycbzLcPHxLTEjkjoiZHRACnNIxWmcnGwnP_uNbS-C7d_GtOpKhhQ8d9gYvqS8RqMl2aza/exec";
+
+/* ----------  URL map (matched to helloprint.com/en-gb/ pages) ----------
+   Keys are path strings: "Corporate Gifts › Category › Subcategory ...".
+   A URL is only assigned when the Helloprint UK store has a dedicated
+   page specifically for that node (strict match — e.g. "Stainless steel"
+   under Water Bottles gets NO URL because there is no dedicated
+   /stainless-steel-water-bottles page). */
+const BASE = "https://www.helloprint.com/en-gb";
+const URL_MAP = {
+  "Corporate Gifts": BASE + "/corporate-gifts",
+
+  "Corporate Gifts › Pens": BASE + "/printed-pens",
+  "Corporate Gifts › Pens › Cheap Pens": BASE + "/basic-pens",
+  "Corporate Gifts › Pens › Eco Pens": BASE + "/eco-pens",
+  "Corporate Gifts › Pens › Luxe Pens": BASE + "/luxury-pens",
+  "Corporate Gifts › Pens › Express Pens": BASE + "/fastpens",
+  "Corporate Gifts › Pens › Touch Pens": BASE + "/touch-pens",
+  "Corporate Gifts › Pens › Branded Pens › Bic Pens": BASE + "/bic-pens",
+  "Corporate Gifts › Pens › Branded Pens › Parker Pens": BASE + "/parkerpens",
+  "Corporate Gifts › Pens › Branded Pens › Senator Pens": BASE + "/senatorpens",
+  "Corporate Gifts › Pens › Pencils": BASE + "/promotional-pencils",
+
+  "Corporate Gifts › Drinkware": BASE + "/drinkware-printing",
+  "Corporate Gifts › Drinkware › Bottles › Water Bottles": BASE + "/printed-water-bottles",
+  "Corporate Gifts › Drinkware › Bottles › Thermos Flasks": BASE + "/thermos-flasks",
+  "Corporate Gifts › Drinkware › Bottles › Branded Bottles › Ocean Bottle": BASE + "/ocean-bottles",
+  "Corporate Gifts › Drinkware › Bottles › Sport Bottles": BASE + "/personalised-sport-bottles",
+  "Corporate Gifts › Drinkware › Mugs": BASE + "/personalised-mugs",
+  "Corporate Gifts › Drinkware › Mugs › Thermos Mugs": BASE + "/thermos-mugs",
+  "Corporate Gifts › Drinkware › Mugs › Photo Mugs": BASE + "/photomug",
+  "Corporate Gifts › Drinkware › Cups": BASE + "/cups",
+  "Corporate Gifts › Drinkware › Glassware": BASE + "/glassware",
+  "Corporate Gifts › Drinkware › Glassware › Restaurant › Wine": BASE + "/printed-wine-glasses",
+  "Corporate Gifts › Drinkware › Hipflasks": BASE + "/hipflasks",
+
+  "Corporate Gifts › Bags": BASE + "/printed-bags",
+  "Corporate Gifts › Bags › Tote Bags › Jute": BASE + "/printing-jutebags",
+  "Corporate Gifts › Bags › Tote Bags › Cotton": BASE + "/printing-cottonbags",
+  "Corporate Gifts › Bags › Drawstring": BASE + "/printed-drawstringbags",
+  "Corporate Gifts › Bags › Backpacks / Rucksack": BASE + "/printed-backpacks",
+  "Corporate Gifts › Bags › Backpacks / Rucksack › Laptop": BASE + "/laptop-backpacks",
+  "Corporate Gifts › Bags › Backpacks / Rucksack › Anti-theft": BASE + "/antitheft-backpacks",
+
+  "Corporate Gifts › Travel": BASE + "/promotional-travel-bags",
+  "Corporate Gifts › Travel › Toiletry": BASE + "/toiletrybags",
+
+  "Corporate Gifts › Bum bags": BASE + "/personalised-bum-bags",
+
+  "Corporate Gifts › Office › Laptop › Sleeve Cover": BASE + "/laptop-sleeves",
+
+  "Corporate Gifts › Notebooks": BASE + "/notebook-printing",
+  "Corporate Gifts › Notebooks › Brand › Moleskine": BASE + "/moleskine",
+
+  "Corporate Gifts › Gadgets › Chargers › Wireless": BASE + "/personalised-wireless-chargers",
+  "Corporate Gifts › Gadgets › Chargers › Cables": BASE + "/personalised-charging-cables",
+  "Corporate Gifts › Gadgets › Chargers › Power banks": BASE + "/printed-powerbanks",
+  "Corporate Gifts › Gadgets › Speakers": BASE + "/personalised-speakers",
+  "Corporate Gifts › Gadgets › Speakers › JBL": BASE + "/jbl",
+  "Corporate Gifts › Gadgets › Headphones": BASE + "/personalisedheadphones",
+  "Corporate Gifts › Gadgets › USB Sticks": BASE + "/personalised-usb-sticks",
+  "Corporate Gifts › Gadgets › Mouse pads": BASE + "/personalised-mousepads",
+  "Corporate Gifts › Gadgets › Phone accessory › Phone holder": BASE + "/printed-phone-holders",
+  "Corporate Gifts › Gadgets › Cardholders": BASE + "/card-holders",
+
+  "Corporate Gifts › Summer › Sun glasses": BASE + "/sunglasses",
+  "Corporate Gifts › Summer › Fans": BASE + "/personalised-fans",
+
+  "Corporate Gifts › Personal care › Skin Care › Lipbalms": BASE + "/lipbalm",
+  "Corporate Gifts › Personal care › Sleeping › Eyemask": BASE + "/personalised-eye-masks",
+
+  "Corporate Gifts › Umbrellas": BASE + "/umbrellas",
+
+  "Corporate Gifts › Keyrings": BASE + "/personalised-keyrings",
+
+  "Corporate Gifts › Lighters": BASE + "/lighters",
+  "Corporate Gifts › Lighters › Bottle opener": BASE + "/lighterbottleopener",
+
+  "Corporate Gifts › Lanyards": BASE + "/lanyards-printing",
+
+  "Corporate Gifts › Buttons": BASE + "/personalised-buttons",
+
+  "Corporate Gifts › Giveaways › Stress Balls": BASE + "/stressballs",
+
+  "Corporate Gifts › Food & Drinks › Sweets": BASE + "/personalised-candies",
+  "Corporate Gifts › Food & Drinks › Sweets › Gums": BASE + "/personalised-gum-gifts",
+  "Corporate Gifts › Food & Drinks › Sweets › Mints": BASE + "/personalised-mints",
+
+  "Corporate Gifts › Chocolate": BASE + "/personalised-chocolate-gifts",
+  "Corporate Gifts › Chocolate › Brands › Tony": BASE + "/personalised-tonys-chocolonely-chocolates",
+  "Corporate Gifts › Chocolate › Themes › Advent": BASE + "/adventcalendar",
+
+  "Corporate Gifts › Home & Living › Interior › Chairs": BASE + "/chairs",
+  "Corporate Gifts › Home & Living › Interior › Chopping boards": BASE + "/chopping-board",
+  "Corporate Gifts › Home & Living › Interior › Lunchboxes": BASE + "/lunch-boxes",
+  "Corporate Gifts › Home & Living › Interior › Coaster": BASE + "/coasters",
+  "Corporate Gifts › Home & Living › Interior › Mood light": BASE + "/ambience-lighting",
+  "Corporate Gifts › Home & Living › Interior › Wall Deco": BASE + "/wall-decoration",
+  "Corporate Gifts › Home & Living › Interior › Pillows": BASE + "/pillows",
+  "Corporate Gifts › Home & Living › Kitchen › Aprons": BASE + "/printed-aprons",
+  "Corporate Gifts › Home & Living › Kitchen › Bottle openers": BASE + "/bottle-openers",
+  "Corporate Gifts › Home & Living › Kitchen › Bottle openers › Wine opener": BASE + "/wine-openers-corkscrews",
+  "Corporate Gifts › Home & Living › Kitchen › Wine accessories": BASE + "/wine-accessories",
+  "Corporate Gifts › Home & Living › Kitchen › Pizza cutters": BASE + "/personalised-pizza-cutters",
+
+  "Corporate Gifts › Sports › Balls › Football": BASE + "/personalised-footballs",
+  "Corporate Gifts › Sports › Balls › Beachballs": BASE + "/beach-balls-personalised",
+
+  "Corporate Gifts › Leisure & Outdoor › Games": BASE + "/all-games",
+  "Corporate Gifts › Leisure & Outdoor › Tools › Tape measure": BASE + "/personalised-tape-measures"
+};
+
+function mergeUrls(node, path){
+  const key = path.join(' › ');
+  if(URL_MAP[key] && !node.url) node.url = URL_MAP[key];
+  (node.children || []).forEach(c => mergeUrls(c, path.concat(c.name)));
+}
+
+/* ----------  State & helpers ---------- */
+const STORAGE_KEY = 'corporate-gifts-taxonomy-v1';
+function loadInitial(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.name) return parsed;
+    }
+  } catch(e){ /* ignore, fall through to SEED */ }
+  return JSON.parse(JSON.stringify(SEED));
+}
+let data = loadInitial();
+let savedAt = null;
+const root = document.getElementById('tree-root');
+const stat = document.getElementById('stat');
+const search = document.getElementById('search');
+
+function uid(){ return 'n_' + Math.random().toString(36).slice(2,9); }
+function ensureIds(n){
+  if(!n.id) n.id = uid();
+  if(!n.children) n.children = [];
+  n.children.forEach(ensureIds);
+  return n;
+}
+ensureIds(data);
+mergeUrls(data, [data.name]);
+
+function countNodes(n){
+  return 1 + (n.children||[]).reduce((a,c)=>a+countNodes(c),0);
+}
+function findNode(n, id){
+  if(n.id===id) return {node:n, parent:null};
+  for(const c of (n.children||[])){
+    if(c.id===id) return {node:c, parent:n};
+    const r = findNode(c, id);
+    if(r) return r;
+  }
+  return null;
+}
+
+/* ----------  Render ---------- */
+let saveTimer = null;
+function persist(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stripIds(data)));
+    savedAt = new Date();
+    const el = document.getElementById('save-indicator');
+    if(el) el.textContent = 'Saved locally · ' + savedAt.toLocaleTimeString();
+  } catch(e){
+    const el = document.getElementById('save-indicator');
+    if(el) el.textContent = 'Could not save locally';
+  }
+}
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 300);
+}
+function render(){
+  root.innerHTML = '';
+  root.appendChild(buildUL([data], 0));
+  stat.textContent = (countNodes(data)) + ' nodes';
+  scheduleSave();
+}
+function buildUL(nodes, level){
+  const ul = document.createElement('ul');
+  ul.className = 'tree';
+  nodes.forEach(n => ul.appendChild(buildLI(n, level)));
+  return ul;
+}
+function buildLI(n, level){
+  const li = document.createElement('li');
+  li.dataset.id = n.id;
+
+  const row = document.createElement('div');
+  row.className = 'node level-' + Math.min(level, 9);
+  row.dataset.id = n.id;
+  row.dataset.level = level;
+
+  const caret = document.createElement('span');
+  caret.className = 'caret' + ((n.children && n.children.length) ? '' : ' leaf');
+  caret.innerHTML = '▾';
+  caret.title = 'Collapse / expand';
+  caret.onclick = () => { li.classList.toggle('collapsed');
+    caret.innerHTML = li.classList.contains('collapsed') ? '▸' : '▾'; };
+  row.appendChild(caret);
+
+  const label = document.createElement('div');
+  label.className = 'label';
+  label.contentEditable = 'true';
+  label.spellcheck = false;
+  label.textContent = n.name;
+  label.addEventListener('input', e => { n.name = label.textContent; scheduleSave(); });
+  label.addEventListener('keydown', e => {
+    if(e.key === 'Enter' && e.shiftKey){
+      e.preventDefault();
+      if(level > 0) addSibling(n);
+    } else if(e.key === 'Enter'){
+      e.preventDefault(); label.blur();
+    } else if(e.key === 'Tab'){
+      e.preventDefault();
+      addChild(n);
+    }
+  });
+  row.appendChild(label);
+
+  if(n.children && n.children.length){
+    const c = document.createElement('span');
+    c.className = 'count';
+    c.textContent = n.children.length;
+    row.appendChild(c);
+  }
+
+  // URL chip or placeholder
+  if(n.url){
+    const a = document.createElement('a');
+    a.className = 'url-chip';
+    a.href = n.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = n.url;
+    a.innerHTML = '<span class="ico">↗</span>' + shortUrl(n.url);
+    a.onclick = (e) => e.stopPropagation();
+    row.appendChild(a);
+  } else {
+    const miss = document.createElement('span');
+    miss.className = 'url-missing';
+    miss.textContent = 'no link';
+    row.appendChild(miss);
+  }
+
+  const act = document.createElement('div');
+  act.className = 'actions';
+  act.appendChild(btn('<span class="ico">+</span> Subcategory',
+    'Add a child one level deeper (Tab)', () => addChild(n)));
+  if(level > 0)
+    act.appendChild(btn('<span class="ico">+</span> Sibling',
+      'Add at the same level (Shift+Enter)', () => addSibling(n)));
+  act.appendChild(btn((n.url ? 'Edit link' : 'Add link'),
+    'Set or change the Helloprint URL for this node',
+    () => editUrl(n)));
+  if(level > 0)
+    act.appendChild(btn('Delete', 'Delete this branch',
+      () => deleteNode(n), 'danger'));
+  row.appendChild(act);
+
+  li.appendChild(row);
+
+  if(n.children && n.children.length){
+    li.appendChild(buildUL(n.children, level + 1));
+  }
+  return li;
+}
+function btn(html, title, onClick, cls){
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = html;
+  b.title = title;
+  if(cls) b.className = cls;
+  b.onclick = (e) => { e.stopPropagation(); onClick(); };
+  return b;
+}
+
+/* ----------  URL helpers ---------- */
+function shortUrl(u){
+  try {
+    const p = new URL(u).pathname;
+    // Trim "/en-gb" prefix so the chip stays compact.
+    return p.replace(/^\/en-gb/, '') || '/';
+  } catch(e){ return u; }
+}
+function editUrl(n){
+  const current = n.url || '';
+  const input = prompt(
+    'Helloprint URL for "' + n.name + '":\n' +
+    '(leave empty to clear)',
+    current);
+  if(input === null) return; // cancelled
+  const v = input.trim();
+  if(!v){ delete n.url; render(); return; }
+  if(!/^https?:\/\//i.test(v)){
+    alert('URL must start with http:// or https://');
+    return;
+  }
+  n.url = v;
+  render();
+}
+
+/* ----------  Mutations ---------- */
+function addChild(n){
+  n.children = n.children || [];
+  const c = ensureIds({ name: 'New item', children: [] });
+  n.children.push(c);
+  render();
+  focusNode(c.id);
+}
+function addSibling(n){
+  const r = findNode(data, n.id);
+  if(!r || !r.parent) return;
+  const siblings = r.parent.children;
+  const idx = siblings.indexOf(r.node);
+  const c = ensureIds({ name: 'New item', children: [] });
+  siblings.splice(idx+1, 0, c);
+  render();
+  focusNode(c.id);
+}
+function deleteNode(n){
+  const r = findNode(data, n.id);
+  if(!r || !r.parent) return;
+  if(!confirm('Delete "' + n.name + '"'
+     + (n.children && n.children.length ? ' and its ' + countNodes(n) + ' descendants' : '')
+     + '?')) return;
+  r.parent.children = r.parent.children.filter(c => c.id !== n.id);
+  render();
+}
+function focusNode(id){
+  const el = root.querySelector('[data-id="' + id + '"] .label');
+  if(el){ el.focus(); document.execCommand('selectAll', false, null); }
+}
+
+/* ----------  Expand / collapse / search ---------- */
+document.getElementById('btn-expand').onclick = () => {
+  root.querySelectorAll('li.collapsed').forEach(li => li.classList.remove('collapsed'));
+  root.querySelectorAll('.caret').forEach(c => { if(!c.classList.contains('leaf')) c.innerHTML='▾'; });
+};
+document.getElementById('btn-collapse').onclick = () => {
+  root.querySelectorAll('li').forEach(li => {
+    if(li.querySelector(':scope > ul')) {
+      li.classList.add('collapsed');
+      const c = li.querySelector(':scope > .node > .caret');
+      if(c && !c.classList.contains('leaf')) c.innerHTML = '▸';
+    }
+  });
+  // Keep the root visible
+  const rootLi = root.querySelector(':scope > ul > li');
+  if(rootLi){ rootLi.classList.remove('collapsed');
+    const c = rootLi.querySelector(':scope > .node > .caret');
+    if(c && !c.classList.contains('leaf')) c.innerHTML = '▾';
+  }
+};
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase();
+  root.querySelectorAll('.node').forEach(n => n.classList.remove('match'));
+  if(!q) return;
+  root.querySelectorAll('.label').forEach(lab => {
+    if(lab.textContent.toLowerCase().includes(q)){
+      lab.closest('.node').classList.add('match');
+      // expand ancestors
+      let li = lab.closest('li');
+      while(li){
+        li.classList.remove('collapsed');
+        const c = li.querySelector(':scope > .node > .caret');
+        if(c && !c.classList.contains('leaf')) c.innerHTML = '▾';
+        li = li.parentElement.closest('li');
+      }
+    }
+  });
+});
+
+/* ----------  Root + I/O ---------- */
+document.getElementById('btn-add-root').onclick = () => addChild(data);
+document.getElementById('btn-reset').onclick = () => {
+  if(!confirm('Clear your local edits and reload the default taxonomy?\n\nThis only affects your browser.')) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
+  data = JSON.parse(JSON.stringify(SEED));
+  ensureIds(data);
+  mergeUrls(data, [data.name]);
+  render();
+};
+
+const dlg = document.getElementById('io-dialog');
+const dlgTitle = document.getElementById('dlg-title');
+const dlgText = document.getElementById('io-text');
+const dlgApply = document.getElementById('io-apply');
+
+document.getElementById('btn-export').onclick = () => {
+  dlgTitle.textContent = 'Export JSON';
+  dlgApply.style.display = 'none';
+  dlgText.value = JSON.stringify(stripIds(data), null, 2);
+  dlgText.readOnly = true;
+  dlg.showModal();
+};
+document.getElementById('btn-import').onclick = () => {
+  dlgTitle.textContent = 'Import JSON';
+  dlgApply.style.display = '';
+  dlgText.value = '';
+  dlgText.readOnly = false;
+  dlg.showModal();
+};
+document.getElementById('io-close').onclick = () => dlg.close();
+document.getElementById('io-copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(dlgText.value); alert('Copied'); }
+  catch(e){ dlgText.select(); document.execCommand('copy'); }
+};
+document.getElementById('io-download').onclick = () => {
+  const blob = new Blob([dlgText.value || JSON.stringify(stripIds(data),null,2)],
+    { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'corporate-gifts-taxonomy.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+dlgApply.onclick = () => {
+  try {
+    const parsed = JSON.parse(dlgText.value);
+    if(!parsed || !parsed.name){ alert('JSON must have a "name" at the root'); return; }
+    data = ensureIds(parsed);
+    render();
+    dlg.close();
+  } catch(e){ alert('Invalid JSON: ' + e.message); }
+};
+function stripIds(n){
+  const out = { name: n.name };
+  if(n.url) out.url = n.url;
+  if(n.children && n.children.length) out.children = n.children.map(stripIds);
+  return out;
+}
+
+/* ----------  Cloud sync ---------- */
+let cloudRev = null;          // last revision we saw from the sheet
+let cloudPushing = false;     // true while a save is in flight
+let cloudPending = false;     // another change happened while a save was in flight
+let cloudTimer = null;        // debounce handle for pushes
+let cloudReady = false;       // true after initial pull has settled (success or fail)
+
+const syncEl = document.getElementById('sync-indicator');
+function setSync(status, cls){
+  syncEl.textContent = status;
+  syncEl.style.background = cls === 'ok' ? '#ecfdf5'
+                          : cls === 'err' ? '#fee2e2'
+                          : cls === 'warn' ? '#fef3c7'
+                          : '#fff';
+  syncEl.style.borderColor = cls === 'ok' ? '#86efac'
+                           : cls === 'err' ? '#fca5a5'
+                           : cls === 'warn' ? '#fcd34d'
+                           : 'var(--border)';
+}
+
+async function cloudPull(silent){
+  if(!CLOUD_URL){ setSync('Offline (no cloud URL)', 'warn'); return false; }
+  if(!silent) setSync('Loading…');
+  try {
+    const res = await fetch(CLOUD_URL, { method: 'GET' });
+    const body = await res.json();
+    if(!body.ok) throw new Error(body.error || 'unknown error');
+    cloudRev = body.rev;
+    if(body.tree && body.tree.name){
+      data = body.tree;
+      ensureIds(data);
+      mergeUrls(data, [data.name]);
+      render();
+      setSync('Synced · rev ' + cloudRev, 'ok');
+      return true;
+    } else {
+      // Empty sheet — push our current tree as the initial revision.
+      setSync('Cloud empty, seeding…');
+      const pushed = await cloudPush(true);
+      return pushed;
+    }
+  } catch(e){
+    setSync('Cloud unreachable', 'err');
+    console.error('cloudPull failed', e);
+    return false;
+  }
+}
+
+async function cloudPush(force){
+  if(!CLOUD_URL){ return false; }
+  if(cloudPushing){ cloudPending = true; return false; }
+  cloudPushing = true;
+  setSync('Saving…');
+  try {
+    const res = await fetch(CLOUD_URL, {
+      method: 'POST',
+      // Use text/plain so the browser skips the CORS preflight; Apps Script
+      // accepts the body regardless of Content-Type.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ rev: cloudRev, tree: stripIds(data), force: !!force })
+    });
+    const body = await res.json();
+    if(body.ok){
+      cloudRev = body.rev;
+      setSync('Synced · rev ' + cloudRev, 'ok');
+      return true;
+    }
+    if(body.conflict){
+      // Someone else saved first. Offer to pull their version.
+      setSync('Conflict — reload?', 'err');
+      if(confirm('Someone else updated the shared Sheet since you opened the page.\n\nClick OK to load their version (your local edits will be replaced), or Cancel to keep editing and try again.')){
+        cloudRev = body.rev;
+        data = body.tree;
+        ensureIds(data);
+        mergeUrls(data, [data.name]);
+        render();
+        setSync('Synced · rev ' + cloudRev, 'ok');
+      }
+      return false;
+    }
+    throw new Error(body.error || 'unknown error');
+  } catch(e){
+    setSync('Save failed', 'err');
+    console.error('cloudPush failed', e);
+    return false;
+  } finally {
+    cloudPushing = false;
+    if(cloudPending){ cloudPending = false; scheduleCloudPush(); }
+  }
+}
+
+function scheduleCloudPush(){
+  if(!CLOUD_URL) return;
+  if(!cloudReady) return; // don't push until the initial pull has settled
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => cloudPush(false), 800);
+}
+
+// Every local save also schedules a cloud push.
+const _origPersist = persist;
+persist = function(){
+  _origPersist();
+  scheduleCloudPush();
+};
+
+document.getElementById('btn-refresh').onclick = () => cloudPull(false);
+
+/* ----------  Boot ---------- */
+document.getElementById('ts').textContent = new Date().toLocaleString();
+if(CLOUD_URL){
+  setSync('Loading…');
+  cloudPull(true).then(ok => {
+    cloudReady = true;
+    if(!ok){
+      // Cloud fetch failed — fall back to whatever we have locally.
+      render();
+      setSync('Local only (cloud unreachable)', 'warn');
+    }
+  });
+} else {
+  cloudReady = true;
+  render();
+  setSync('Local only (no cloud URL)', 'warn');
+}
+</script>
+</body>
+</html>
